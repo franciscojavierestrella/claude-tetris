@@ -57,4 +57,7 @@ jobs:
             Use the `gh` CLI to apply labels and post the comment. Example commands:
               gh issue edit ${{ github.event.issue.number }} --add-label "bug" --repo ${{ github.repository }}
               gh issue comment ${{ github.event.issue.number }} --body "..." --repo ${{ github.repository }}
+            IMPORTANT: The comment MUST be written in valid GitHub-flavored Markdown (GFM).
+            Use headings (##, ###), bold (**text**), bullet lists (- item), code spans (`code`),
+            and horizontal rules (---) so GitHub renders the comment with proper formatting.
             Be concise, helpful, and friendly. Do not over-engineer the response.
