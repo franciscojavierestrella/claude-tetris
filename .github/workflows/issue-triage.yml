@@ -2,7 +2,7 @@ name: Issue Triage with Claude
 
 on:
   issues:
-    types: [opened]
+    types: [opened, edited]
 
 concurrency:
   group: issue-triage-${{ github.event.issue.number }}
