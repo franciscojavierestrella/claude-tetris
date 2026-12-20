@@ -2,10 +2,18 @@ name: Issue Triage with Claude
 
 on:
   issues:
-    types: [opened, edited]
+    types: [opened]
+
+concurrency:
+  group: issue-triage-${{ github.event.issue.number }}
+  cancel-in-progress: true
 
 jobs:
   triage:
+    # No ejecutar si el issue menciona @claude (lo gestiona claude.yml)
+    if: >-
+      !contains(github.event.issue.title, '@claude') &&
+      !contains(github.event.issue.body || '', '@claude')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -25,9 +33,13 @@ jobs:
           direct_prompt: |
             Eres un asistente de triaje para un proyecto Tetris en JavaScript vanilla (HTML5 Canvas, sin framework).
 
-            Analiza el siguiente issue de GitHub y realiza dos tareas:
+            Analiza el siguiente issue de GitHub y realiza estas tareas en orden:
 
-            ## Tarea 1: Asignar labels
+            ## Tarea 1: Leer el codigo fuente
+
+            Lee los archivos del repositorio (game.js, style.css, index.html) para entender la arquitectura actual antes de diagnosticar. Presta atencion a funciones, variables y flujo de datos relevantes al issue.
+
+            ## Tarea 2: Asignar labels
 
             Asigna uno o mas labels apropiados de esta lista (usa SOLO estos):
             - `bug` — Algo no funciona correctamente
@@ -38,11 +50,11 @@ jobs:
             - `documentation` — Documentacion, README, comentarios
             - `good first issue` — Buen issue para empezar a contribuir
 
-            Primero verifica que labels existen con `gh label list`.
+            Primero verifica que los labels existen con `gh label list`.
             Si algun label que necesitas no existe, crealo con:
             gh label create "nombre" --description "descripcion" --color "COLOR_HEX"
 
-            Colores:
+            Colores sugeridos:
             - bug: d73a4a
             - enhancement: a2eeef
             - ui: 7057ff
@@ -54,26 +66,43 @@ jobs:
             Luego asigna los labels:
             gh issue edit ${{ github.event.issue.number }} --add-label "label1,label2"
 
-            ## Tarea 2: Diagnostico
+            ## Tarea 3: Diagnostico tecnico
 
-            Lee el codigo del repositorio para entender la arquitectura. Luego escribe un comentario en el issue con un diagnostico tecnico usando este formato:
+            Escribe un comentario en el issue con un diagnostico tecnico detallado. El diagnostico debe ser lo suficientemente claro y concreto para que un desarrollador pueda empezar a implementar la solucion directamente.
 
-            ### Diagnostico automatico
+            Usa este formato exacto en el comentario:
+
+            ---
+
+            ## 🔍 Triaje automatico
+
+            ### Labels asignados
+            (Lista los labels que asignaste y por que cada uno aplica.)
+
+            ### Diagnostico
 
             **Tipo**: (bug / enhancement / otro)
             **Area afectada**: (game.js / style.css / index.html / general)
-            **Funciones/secciones relevantes**: (funciones especificas del codigo que probablemente esten involucradas)
+            **Funciones/secciones relevantes**: (funciones especificas del codigo involucradas, con numeros de linea aproximados)
 
             **Analisis**:
-            (Explicacion tecnica del problema o solicitud. Se especifico: menciona funciones, variables y lineas relevantes del codigo.)
+            (Explicacion tecnica del problema o solicitud. Menciona funciones, variables y lineas concretas del codigo. Explica el flujo actual y donde falla o donde se necesita el cambio.)
 
-            **Estrategia de solucion sugerida**:
-            (Pasos concretos para implementar la solucion o mejora. Debe ser suficientemente detallado para que un desarrollador pueda empezar a trabajar directamente.)
+            ### Estrategia de solucion
 
+            **Pasos para implementar**:
+            1. (Paso concreto con archivo y funcion a modificar)
+            2. (Siguiente paso...)
+            3. ...
+
+            **Archivos a modificar**: (lista de archivos)
             **Complejidad estimada**: (baja / media / alta)
+            **Riesgo de regresion**: (bajo / medio / alto — que podria romperse)
 
             ---
-            *Diagnostico generado automaticamente por Claude.*
+            > 🤖 *Triaje automatico generado por Claude. Revisa el diagnostico antes de implementar.*
+
+            ---
 
             Publica el comentario con:
             gh issue comment ${{ github.event.issue.number }} --body "contenido"
