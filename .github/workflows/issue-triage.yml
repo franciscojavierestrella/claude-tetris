@@ -105,11 +105,7 @@ jobs:
             ---
 
             Publica el comentario con:
-            gh issue comment ${{ github.event.issue.number }} --body "contenido"
-
-            ---
-
-            Issue #${{ github.event.issue.number }}:
-            Titulo: ${{ github.event.issue.title }}
-            Cuerpo: ${{ github.event.issue.body }}
-          allowed_tools: "Bash(gh issue *),Bash(gh label *),Read,Glob,Grep"
+            Use the `gh` CLI to apply labels and post the comment. Example commands:
+              gh issue edit ${{ github.event.issue.number }} --add-label "bug" --repo ${{ github.repository }}
+              gh issue comment ${{ github.event.issue.number }} --body "..." --repo ${{ github.repository }}
+            Be concise, helpful, and friendly. Do not over-engineer the response.
