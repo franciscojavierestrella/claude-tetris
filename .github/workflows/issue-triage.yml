@@ -19,92 +19,41 @@ jobs:
       contents: read
       issues: write
       id-token: write
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Triage issue with Claude
+      - name: Format issue with Claude
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          direct_prompt: |
-            Eres un asistente de triaje para un proyecto Tetris en JavaScript vanilla (HTML5 Canvas, sin framework).
-
-            Analiza el siguiente issue de GitHub y realiza estas tareas en orden:
-
-            ## Tarea 1: Leer el codigo fuente
-
-            Lee los archivos del repositorio (game.js, style.css, index.html) para entender la arquitectura actual antes de diagnosticar. Presta atencion a funciones, variables y flujo de datos relevantes al issue.
-
-            ## Tarea 2: Asignar labels
-
-            Asigna uno o mas labels apropiados de esta lista (usa SOLO estos):
-            - `bug` — Algo no funciona correctamente
-            - `enhancement` — Nueva funcionalidad o mejora
-            - `ui` — Relacionado con interfaz visual, CSS, canvas, layout
-            - `gameplay` — Mecanicas de juego: rotacion, colision, movimiento, scoring, niveles
-            - `performance` — Rendimiento, optimizacion, frame rate
-            - `documentation` — Documentacion, README, comentarios
-            - `good first issue` — Buen issue para empezar a contribuir
-
-            Primero verifica que los labels existen con `gh label list`.
-            Si algun label que necesitas no existe, crealo con:
-            gh label create "nombre" --description "descripcion" --color "COLOR_HEX"
-
-            Colores sugeridos:
-            - bug: d73a4a
-            - enhancement: a2eeef
-            - ui: 7057ff
-            - gameplay: 0e8a16
-            - performance: fbca04
-            - documentation: 0075ca
-            - good first issue: 7057ff
-
-            Luego asigna los labels:
-            gh issue edit ${{ github.event.issue.number }} --add-label "label1,label2"
-
-            ## Tarea 3: Diagnostico tecnico
-
-            Escribe un comentario en el issue con un diagnostico tecnico detallado. El diagnostico debe ser lo suficientemente claro y concreto para que un desarrollador pueda empezar a implementar la solucion directamente.
-
-            Usa este formato exacto en el comentario:
-
-            ---
-
-            ## 🔍 Triaje automatico
-
-            ### Labels asignados
-            (Lista los labels que asignaste y por que cada uno aplica.)
-
-            ### Diagnostico
-
-            **Tipo**: (bug / enhancement / otro)
-            **Area afectada**: (game.js / style.css / index.html / general)
-            **Funciones/secciones relevantes**: (funciones especificas del codigo involucradas, con numeros de linea aproximados)
-
-            **Analisis**:
-            (Explicacion tecnica del problema o solicitud. Menciona funciones, variables y lineas concretas del codigo. Explica el flujo actual y donde falla o donde se necesita el cambio.)
-
-            ### Estrategia de solucion
-
-            **Pasos para implementar**:
-            1. (Paso concreto con archivo y funcion a modificar)
-            2. (Siguiente paso...)
-            3. ...
-
-            **Archivos a modificar**: (lista de archivos)
-            **Complejidad estimada**: (baja / media / alta)
-            **Riesgo de regresion**: (bajo / medio / alto — que podria romperse)
-
-            ---
-            > 🤖 *Triaje automatico generado por Claude. Revisa el diagnostico antes de implementar.*
-
-            ---
-
-            Publica el comentario con:
+          claude_args: "--allowedTools Bash(gh issue *)"
+          prompt: |
+            You are a GitHub issue formatter for a Tetris game project (vanilla JS/HTML/CSS, no dependencies).
+            An issue was just ${{ github.event.action }} with the following details:
+            - Issue number: #${{ github.event.issue.number }}
+            - Title: ${{ github.event.issue.title }}
+            - Body: ${{ github.event.issue.body }}
+            - Author: ${{ github.event.issue.user.login }}
+            Your tasks:
+            1. **Add labels** based on the issue content. Use only these labels:
+               - `bug` — something is broken or behaving incorrectly
+               - `enhancement` — new feature or improvement request
+               - `question` — asking for help or clarification
+               - `documentation` — docs need updating
+               - `good first issue` — simple, beginner-friendly task
+               - `duplicate` — if it seems like a known/repeated problem
+            2. **Post a comment** on the issue that includes:
+               - A brief, friendly summary of what the issue is about (1-2 sentences)
+               - A "Formatted Report" section with:
+                 - **Type**: Bug / Feature Request / Question / Other
+                 - **Summary**: one clear sentence describing the problem or request
+                 - **Steps to reproduce** (for bugs): list them if not provided, ask the user to provide them if it's a bug
+                 - **Expected behavior** (for bugs): what should happen
+                 - **Suggested labels**: the labels you applied and why
+               - A closing note thanking the contributor
             Use the `gh` CLI to apply labels and post the comment. Example commands:
               gh issue edit ${{ github.event.issue.number }} --add-label "bug" --repo ${{ github.repository }}
               gh issue comment ${{ github.event.issue.number }} --body "..." --repo ${{ github.repository }}
