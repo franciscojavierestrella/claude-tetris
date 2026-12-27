@@ -38,7 +38,9 @@ const levelEl = document.getElementById('level');
 const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
+const overlayHint = document.getElementById('overlay-hint');
 const restartBtn = document.getElementById('restart-btn');
+const pauseBtn = document.getElementById('pause-btn');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 
@@ -223,6 +225,9 @@ function endGame() {
   cancelAnimationFrame(animId);
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
+  overlayHint.textContent = '';
+  restartBtn.hidden = false;
+  pauseBtn.textContent = '⏸ Pausar (P)';
   overlay.classList.remove('hidden');
 }
 
@@ -230,12 +235,17 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    overlay.classList.add('hidden');
+    pauseBtn.textContent = '⏸ Pausar (P)';
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
+    overlayTitle.textContent = 'JUEGO DETENIDO';
     overlayScore.textContent = '';
+    overlayHint.innerHTML = 'Pulsa <kbd>P</kbd> para continuar';
+    restartBtn.hidden = true;
+    pauseBtn.textContent = '▶ Continuar (P)';
     overlay.classList.remove('hidden');
   }
 }
@@ -270,12 +280,15 @@ function init() {
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  overlayHint.textContent = '';
+  restartBtn.hidden = false;
+  pauseBtn.textContent = '⏸ Pausar (P)';
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP') { if (!e.repeat) togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -300,6 +313,11 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+pauseBtn.addEventListener('click', () => {
+  togglePause();
+  pauseBtn.blur(); // evita que Space active el botón durante el juego
+});
 
 // ---- Tema claro/oscuro (oscuro por defecto) ----
 const themeToggle = document.getElementById('theme-toggle');
